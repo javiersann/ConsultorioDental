@@ -4,6 +4,20 @@ import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Modelo que representa una cita dental agendada dentro del sistema del consultorio.
+ * 
+ * <p>Implementa la interfaz {@link Registro} para estandarizar su persistencia en
+ * archivos de acceso aleatorio ({@code RandomAccessFile}) mediante registros de longitud fija.
+ * Para garantizar un tamaño constante en bytes en disco, define constantes de longitud
+ * máxima ({@code LON_*}) para cada atributo de texto.</p>
+ * 
+ * <p>Además, encapsula los estados válidos del ciclo de vida de una cita
+ * ({@link #PENDIENTE}, {@link #REALIZADA} y {@link #CANCELADA}) y permite gestionar
+ * su fecha, hora, tratamiento, notas clínicas y costo.</p>
+ * 
+ * @author Javier
+ */
 
 public class Cita implements Registro {
 
