@@ -48,11 +48,22 @@ public abstract class ArchivoRegistros<T extends Registro> {
     }
 
     /**
-     * Da de alta un registro nuevo al final del archivo. El id se asigna segun
-     * la posicion (numero de registro, empezando en 1) y el registro queda activo.
+     * Registra un nuevo elemento al final del archivo binario de acceso aleatorio.
      *
-     * @param registro registro a guardar (su id se actualiza)
-     * @throws IOException si falla la escritura
+     * <p>Calcula de forma automática el identificador consecutivo dividiendo la longitud
+     * actual del archivo en bytes entre el tamaño fijo de cada registro
+     * ({@link #getTamanoRegistro()}) más uno. Posteriormente marca el registro como
+     * activo ({@code true}), posiciona el puntero en el desplazamiento correspondiente
+     * mediante {@code seek} y escribe los bytes en disco.</p>
+     *
+     * <p>El método está declarado como {@code synchronized} para garantizar la exclusión
+     * mutua y evitar condiciones de carrera cuando hilos en segundo plano acceden al
+     * mismo archivo.</p>
+     *
+     * @param registro Instancia con los datos a almacenar; su atributo {@code id} y
+     *                 estado activo se asignan automáticamente antes de escribirse.
+     * @throws IOException Si ocurre un error de entrada/salida al abrir, posicionar o
+     *                     escribir en el archivo.
      */
     public synchronized void alta(T registro) throws IOException {
         try (RandomAccessFile raf = new RandomAccessFile(archivo, "rw")) {
