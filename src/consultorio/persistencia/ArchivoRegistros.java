@@ -74,7 +74,23 @@ public abstract class ArchivoRegistros<T extends Registro> {
             escribirRegistro(raf, registro);
         }
     }
-
+    
+    /**
+     * Busca y recupera un registro activo del archivo binario a partir de su identificador único.
+     *
+     * <p>Abre el archivo en modo de solo lectura ({@code "r"}) y valida previamente mediante
+     * {@link #existe(RandomAccessFile, int)} que el identificador se encuentre dentro del rango
+     * válido del archivo. Si existe, calcula su desplazamiento en bytes con {@link #posicion(int)},
+     * mueve el puntero con {@code seek} y reconstruye el objeto mediante {@link #leerRegistro(RandomAccessFile)}.</p>
+     *
+     * <p>Aplica el filtro de baja lógica verificando {@code isActivo()}: si el registro fue
+     * eliminado lógicamente previamente, el método descarta su lectura y retorna {@code null}.</p>
+     *
+     * @param id Identificador numérico consecutivo (base 1) del registro a consultar.
+     * @return La instancia de tipo {@code T} encontrada si existe y está activa;
+     *         {@code null} si el identificador no existe o corresponde a una baja lógica.
+     * @throws IOException Si ocurre un error de entrada/salida al abrir o leer el archivo.
+     */
     public synchronized T consultar(int id) throws IOException {
         try (RandomAccessFile raf = new RandomAccessFile(archivo, "r")) {
             if (!existe(raf, id)) {
