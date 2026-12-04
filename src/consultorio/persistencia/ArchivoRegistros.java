@@ -101,7 +101,24 @@ public abstract class ArchivoRegistros<T extends Registro> {
             return registro.isActivo() ? registro : null;
         }
     }
-
+    
+    /**
+     * Actualiza los datos de un registro activo existente dentro del archivo binario.
+     *
+     * <p>Abre el archivo en modo lectura/escritura ({@code "rw"}) y verifica mediante
+     * {@link #estaActivo(RandomAccessFile, int)} que el identificador del registro exista
+     * y no haya sido dado de baja lógicamente. Si cumple ambas condiciones, asegura su
+     * bandera activa en {@code true}, ubica el puntero directamente en su posición fija
+     * mediante {@code seek} y sobrescribe sus bytes en disco con {@link #escribirRegistro(RandomAccessFile, Registro)}.</p>
+     *
+     * <p>El método está sincronizado ({@code synchronized}) para evitar corrupción de datos
+     * cuando múltiples hilos intentan escribir sobre el mismo registro de forma concurrente.</p>
+     *
+     * @param registro Instancia actualizada con el identificador original del registro a modificar.
+     * @return {@code true} si el registro existía, estaba activo y se sobrescribió correctamente;
+     *         {@code false} si el registro no existe o se encuentra marcado como baja lógica.
+     * @throws IOException Si ocurre un error de entrada/salida al acceder o escribir en el archivo.
+     */
     public synchronized boolean modificar(T registro) throws IOException {
         try (RandomAccessFile raf = new RandomAccessFile(archivo, "rw")) {
             if (!estaActivo(raf, registro.getId())) {
