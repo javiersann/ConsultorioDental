@@ -1,0 +1,182 @@
+package consultorio.persistencia;
+
+import consultorio.modelo.Registro;
+import java.io.DataInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+
+public abstract class ArchivoRegistros<T extends Registro> {
+
+   
+    private static final int ENCABEZADO = 5;
+
+    private final File archivo;
+
+ 
+    protected ArchivoRegistros(File archivo) throws IOException {
+        this.archivo = archivo;
+        File padre = archivo.getAbsoluteFile().getParentFile();
+        if (padre != null && !padre.exists()) {
+            Files.createDirectories(padre.toPath());
+        }
+        if (!archivo.exists()) {
+            Files.createFile(archivo.toPath());
+        }
+    }
+
+    protected abstract int getTamanoCampos();
+
+  
+    protected abstract void escribirCampos(RandomAccessFile raf, T registro) throws IOException;
+
+ 
+    protected abstract T leerCampos(RandomAccessFile raf) throws IOException;
+
+
+    public final int getTamanoRegistro() {
+        return ENCABEZADO + getTamanoCampos();
+    }
+
+    public File getArchivo() {
+        return archivo;
+    }
+
+    /**
+     * Da de alta un registro nuevo al final del archivo. El id se asigna segun
+     * la posicion (numero de registro, empezando en 1) y el registro queda activo.
+     *
+     * @param registro registro a guardar (su id se actualiza)
+     * @throws IOException si falla la escritura
+     */
+    public synchronized void alta(T registro) throws IOException {
+        try (RandomAccessFile raf = new RandomAccessFile(archivo, "rw")) {
+            int id = (int) (raf.length() / getTamanoRegistro()) + 1;
+            registro.setId(id);
+            registro.setActivo(true);
+            raf.seek(posicion(id));
+            escribirRegistro(raf, registro);
+        }
+    }
+
+    public synchronized T consultar(int id) throws IOException {
+        try (RandomAccessFile raf = new RandomAccessFile(archivo, "r")) {
+            if (!existe(raf, id)) {
+                return null;
+            }
+            raf.seek(posicion(id));
+            T registro = leerRegistro(raf);
+            return registro.isActivo() ? registro : null;
+        }
+    }
+
+    public synchronized boolean modificar(T registro) throws IOException {
+        try (RandomAccessFile raf = new RandomAccessFile(archivo, "rw")) {
+            if (!estaActivo(raf, registro.getId())) {
+                return false;
+            }
+            registro.setActivo(true);
+            raf.seek(posicion(registro.getId()));
+            escribirRegistro(raf, registro);
+            return true;
+        }
+    }
+
+   
+    public synchronized boolean baja(int id) throws IOException {
+        try (RandomAccessFile raf = new RandomAccessFile(archivo, "rw")) {
+            if (!estaActivo(raf, id)) {
+                return false;
+            }
+            raf.seek(posicion(id) + 4);
+            raf.writeBoolean(false);
+            return true;
+        }
+    }
+
+
+    public synchronized List<T> listar() throws IOException {
+        List<T> lista = new ArrayList<>();
+        try (RandomAccessFile raf = new RandomAccessFile(archivo, "r")) {
+            long total = raf.length() / getTamanoRegistro();
+            for (long i = 0; i < total; i++) {
+                raf.seek(i * getTamanoRegistro());
+                T registro = leerRegistro(raf);
+                if (registro.isActivo()) {
+                    lista.add(registro);
+                }
+            }
+        }
+        return lista;
+    }
+
+    public synchronized byte[] leerBytes() throws IOException {
+        byte[] datos = new byte[(int) archivo.length()];
+        try (DataInputStream in = new DataInputStream(new FileInputStream(archivo))) {
+            in.readFully(datos);
+        }
+        return datos;
+    }
+
+
+    public synchronized void reemplazarBytes(byte[] datos) throws IOException {
+        if (datos.length % getTamanoRegistro() != 0) {
+            throw new IOException("El respaldo está dañado: su tamaño no corresponde a "
+                    + archivo.getName());
+        }
+        try (FileOutputStream out = new FileOutputStream(archivo)) {
+            out.write(datos);
+        }
+    }
+
+    protected static void escribirCadena(RandomAccessFile raf, String texto, int longitud)
+            throws IOException {
+        StringBuilder sb = new StringBuilder(texto == null ? "" : texto);
+        sb.setLength(longitud);
+        raf.writeChars(sb.toString());
+    }
+
+    protected static String leerCadena(RandomAccessFile raf, int longitud) throws IOException {
+        char[] letras = new char[longitud];
+        for (int i = 0; i < longitud; i++) {
+            letras[i] = raf.readChar();
+        }
+        return new String(letras).replace("\0", "");
+    }
+
+    private long posicion(int id) {
+        return (long) (id - 1) * getTamanoRegistro();
+    }
+
+    private boolean existe(RandomAccessFile raf, int id) throws IOException {
+        return id >= 1 && posicion(id) + getTamanoRegistro() <= raf.length();
+    }
+
+    private boolean estaActivo(RandomAccessFile raf, int id) throws IOException {
+        if (!existe(raf, id)) {
+            return false;
+        }
+        raf.seek(posicion(id) + 4);
+        return raf.readBoolean();
+    }
+
+    private void escribirRegistro(RandomAccessFile raf, T registro) throws IOException {
+        raf.writeInt(registro.getId());
+        raf.writeBoolean(registro.isActivo());
+        escribirCampos(raf, registro);
+    }
+
+    private T leerRegistro(RandomAccessFile raf) throws IOException {
+        int id = raf.readInt();
+        boolean activo = raf.readBoolean();
+        T registro = leerCampos(raf);
+        registro.setId(id);
+        registro.setActivo(activo);
+        return registro;
+    }
+}

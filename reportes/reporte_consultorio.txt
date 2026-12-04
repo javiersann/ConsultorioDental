@@ -1,0 +1,9 @@
+REPORTE DEL CONSULTORIO DENTAL
+Generado: 03/12/2026 21:37
+==========================================================================================
+PACIENTES (1)
+ID   Nombre                         CURP               Teléfono   Nacimiento
+1    Juan perez garcia              GAPJ900512HSRRLN09 6221718945 02/04/2000
+
+CITAS (0)
+ID   Paciente                       Fecha      Hora  Tratamiento      Estado    
