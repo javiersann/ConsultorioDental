@@ -17,6 +17,8 @@ import java.time.format.DateTimeFormatter;
  * su fecha, hora, tratamiento, notas clínicas y costo.</p>
  * 
  * @author Javier
+ * 
+ * AKZELINI
  */
 
 public class Cita implements Registro {

@@ -107,4 +107,6 @@ public class ImportadorPacientes implements Runnable {
         final int rechazados = errores.size();
         SwingUtilities.invokeLater(() -> listener.terminado(total, rechazados, errores));
     }
+    
+    
 }

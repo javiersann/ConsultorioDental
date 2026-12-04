@@ -20,6 +20,8 @@ public final class Main {
      * Inicia la aplicación.
      *
      * @param args argumentos de línea de comandos (no se usan)
+     * 
+     * AKZELINI
      */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {

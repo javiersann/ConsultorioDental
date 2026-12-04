@@ -118,4 +118,6 @@ public class PacienteDialog extends JDialog {
     public Paciente getResultado() {
         return resultado;
     }
+    
+    //AKZELINI
 }
