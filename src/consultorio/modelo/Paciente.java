@@ -1,6 +1,18 @@
 package consultorio.modelo;
 
-
+/**
+ * Modelo que representa un paciente registrado dentro del sistema del consultorio dental.
+ * 
+ * <p>Implementa la interfaz {@link Registro} para estandarizar su persistencia en
+ * archivos de acceso aleatorio ({@code RandomAccessFile}) mediante registros de longitud fija,
+ * utilizando constantes de tamaño máximo para cada campo de texto.</p>
+ * 
+ * <p>Encapsula los datos personales y de contacto del paciente (nombre, CURP, teléfono,
+ * correo electrónico, fecha de nacimiento y notas clínicas), además de su identificador único
+ * y estado de actividad para el manejo de bajas lógicas.</p>
+ * 
+ * @author Javier
+ */
 
 public class Paciente implements Registro {
 
