@@ -139,6 +139,7 @@ public class VentanaPrincipal extends JFrame {
 
         actualizarBotones();
         refrescarTablas();
+        
         iniciarReloj();
     }
 
@@ -534,10 +535,10 @@ public class VentanaPrincipal extends JFrame {
         }
         try {
             servicio.exportarReporte(f, pacientes.listar(), citas.listar());
-            mostrarEstado("Reporte exportado: " + f.getName());
+            mostrarEstado("Reporte exportado " + f.getName());
             UiUtil.exito(this, "Reporte exportado correctamente en:\n" + f.getAbsolutePath());
         } catch (IOException ex) {
-            UiUtil.error(this, "No se pudo exportar el reporte: " + ex.getMessage());
+            UiUtil.error(this, "No se pudo exportar el reporte " + ex.getMessage());
         }
     }
 
