@@ -131,7 +131,24 @@ public abstract class ArchivoRegistros<T extends Registro> {
         }
     }
 
-   
+   /**
+     * Realiza la baja lógica de un registro activo sin eliminar físicamente sus bytes del archivo.
+     *
+     * <p>Abre el archivo en modo lectura/escritura ({@code "rw"}) y verifica mediante
+     * {@link #estaActivo(RandomAccessFile, int)} que el registro exista y siga activo.
+     * En lugar de truncar o desplazar el archivo, posiciona el puntero directamente en el
+     * byte de estado ({@code posicion(id) + 4}, saltando los 4 bytes del entero {@code id})
+     * y sobrescribe el indicador booleano en {@code false} con {@code writeBoolean(false)}.</p>
+     *
+     * <p>Esta estrategia conserva intactos los desplazamientos fijos de todos los registros
+     * posteriores y mantiene la integridad referencial. El método está sincronizado
+     * ({@code synchronized}) para evitar conflictos de acceso concurrente entre hilos.</p>
+     *
+     * @param id Identificador numérico consecutivo (base 1) del registro a dar de baja.
+     * @return {@code true} si el registro estaba activo y se marcó como inactivo correctamente;
+     *         {@code false} si el registro no existe o ya había sido dado de baja previamente.
+     * @throws IOException Si ocurre un error de entrada/salida al posicionar o escribir en disco.
+     */
     public synchronized boolean baja(int id) throws IOException {
         try (RandomAccessFile raf = new RandomAccessFile(archivo, "rw")) {
             if (!estaActivo(raf, id)) {
